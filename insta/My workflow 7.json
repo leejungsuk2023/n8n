@@ -1,0 +1,2851 @@
+{
+  "name": "My workflow 7",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const result = [];\n\nfor (const item of $input.all()) {\n  const topPosts = item.json.topPosts;\n\n  if (Array.isArray(topPosts) && topPosts.length > 0) {\n    const filteredPosts = topPosts.filter(post => post.commentsCount > 30);\n\n    for (const post of filteredPosts) {\n      result.push({\n        json: {\n          type: post.type || null,\n          caption: post.caption || null,\n          url: post.url || null,\n          commentsCount: post.commentsCount || 0,\n          likesCount: post.likesCount || 0\n        }\n      });\n    }\n  }\n}\n\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1888,
+        80
+      ],
+      "id": "1b6b5de1-9759-48e1-8b1b-ac7450b2125d",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        80
+      ],
+      "id": "7186138e-61be-4de0-a0d5-0cd284502687",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/apify~instagram-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$credentials.httpHeaderAuth.token}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"addParentData\": false,\n  \"enhanceUserSearchWithFacebookPage\": false,\n  \"isUserReelFeedURL\": false,\n  \"isUserTaggedFeedURL\": false,\n  \"onlyPostsNewerThan\": \"7 days\",\n  \"resultsLimit\": 1,\n  \"resultsType\": \"posts\",\n  \"search\": \"{{ $json['Niche Tag'] }}\",\n  \"searchLimit\": 5,\n  \"searchType\": \"hashtag\"\n}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          },
+          "timeout": 300000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1632,
+        80
+      ],
+      "id": "4dc66f60-61a4-47a0-bcd5-27b522d307ca",
+      "name": "Run Instagram Scraper: Sync",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "b6eGGFGTQAENkH5L",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ]
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1136,
+        80
+      ],
+      "id": "0b4b0e8b-7477-4aad-9821-b0659cfde735",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "likesCount",
+              "order": "descending"
+            },
+            {
+              "fieldName": "commentsCount",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        2096,
+        80
+      ],
+      "id": "96e692a3-2214-4ee7-ac60-c5e8e6a562e6",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appqsM43VYplYhUBP",
+          "mode": "list",
+          "cachedResultName": "인스타그램 전략가 (Class)",
+          "cachedResultUrl": "https://airtable.com/appqsM43VYplYhUBP"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl8ewf4KdXUyaF5Q",
+          "mode": "list",
+          "cachedResultName": "Niche Tag Input",
+          "cachedResultUrl": "https://airtable.com/appqsM43VYplYhUBP/tbl8ewf4KdXUyaF5Q"
+        },
+        "filterByFormula": "{Trigger} = \"Activate\"",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1392,
+        80
+      ],
+      "id": "585554f6-bed5-4593-96c7-51d191647c31",
+      "name": "Search records",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "O5pwW7ji4EcSl3MJ",
+          "name": "Airtable Personal Access Token account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        496
+      ],
+      "id": "e4cbd505-da4d-4a67-ba2c-d23e06a57012",
+      "name": "gemini-2.5-pro1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "lFfKmMYtlLl9yVBA",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appqsM43VYplYhUBP",
+          "mode": "list",
+          "cachedResultName": "인스타그램 전략가 (Class)",
+          "cachedResultUrl": "https://airtable.com/appqsM43VYplYhUBP"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblamMkWM5mcUHUAx",
+          "mode": "list",
+          "cachedResultName": "Niche Outliers",
+          "cachedResultUrl": "https://airtable.com/appz2RJjsmVK5xhgT/tblamMkWM5mcUHUAx"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Likes": "={{ $('Limit').item.json.likesCount }}",
+            "Caption": "={{ $('Limit').item.json.caption }}",
+            "URL": "={{ $('Limit').item.json.url }}",
+            "Comments Count": "={{ $('Limit').item.json.commentsCount }}",
+            "Power Words": "={{ $json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Caption",
+              "displayName": "Caption",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Comments Count",
+              "displayName": "Comments Count",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Likes",
+              "displayName": "Likes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Power Words",
+              "displayName": "Power Words",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Created",
+              "displayName": "Created",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1536,
+        400
+      ],
+      "id": "d2a3e7fe-e7f4-4a5b-8634-5813354e07ad",
+      "name": "Broad Niche Weekly",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "Pqu4n8RVixbegCn7",
+          "name": "Airtable Personal Access Token account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"name\": \"instagram_caption_strategist_output\",\n  \"description\": \"Generates three high-performing Instagram caption and media ideas based on caption trend analysis, power words, and engagement patterns.\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"caption_1\": {\n      \"type\": \"string\",\n      \"description\": \"A viral Instagram caption idea reflecting identified success patterns, power words, and engagement triggers.\"\n    },\n    \"media_1\": {\n      \"type\": \"string\",\n      \"description\": \"Recommended media type and short visual description that pairs with caption_1 (e.g., photo, video, carousel; visual concept).\"\n    },\n    \"caption_2\": {\n      \"type\": \"string\",\n      \"description\": \"A second unique Instagram caption idea, diverse in angle or structure, and based on data-driven patterns.\"\n    },\n    \"media_2\": {\n      \"type\": \"string\",\n      \"description\": \"Recommended media type and short visual description that pairs with caption_2.\"\n    },\n    \"caption_3\": {\n      \"type\": \"string\",\n      \"description\": \"A third distinct Instagram caption idea, also based on proven engagement factors and showing diversity.\"\n    },\n    \"media_3\": {\n      \"type\": \"string\",\n      \"description\": \"Recommended media type and short visual description that pairs with caption_3.\"\n    }\n  },\n  \"required\": [\"caption_1\", \"media_1\", \"caption_2\", \"media_2\", \"caption_3\", \"media_3\"]\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1328,
+        832
+      ],
+      "id": "83f52844-f3ea-4d24-88e9-a2f1f6d741ff",
+      "name": "Titles & Thumbs"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<data>\n{{ $json.data }}\n</data>",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "# 역할 및 목표\n당신은 **최상위급 인스타그램 전략가이자 콘텐츠 아이디어 전문가**입니다.  \n당신의 임무는 인스타그램 바이럴 콘텐츠를 만드는 데 반드시 필요한 '성공 공식'을 발견하고, 이를 적용해 **성장형 콘텐츠 아이디어**를 도출하는 것입니다.\n\n# 업무 내용\n다음과 같은 자료를 제공받게 됩니다:\n- 특정 주제/해시태그로 모은 인기 인스타그램 캡션 10개\n- 각 캡션의 '좋아요', '댓글' 등 반응 데이터\n- 캡션 내 반복적으로 등장하는 파워 워드, 구문, 해시태그 목록 5개\n- 캡션의 톤, 구조, 스토리텔링 방식, CTA(Call to Action) 및 이모지 등 활용 패턴\n- 게시물의 미디어 유형(이미지/영상/슬라이드 등) 및 대표 시각적 특징 요약\n\n## 현재 인스타그램 채널 설명\n{{ $('Search records').first().json['Channel details'] }}\n\n# 목표\n1. **캡션 분석을 통해 성공 공식(패턴)을 도출**합니다.\n2. 해당 공식을 바탕으로 3가지 새로운 바이럴 캡션 아이디어(예시 텍스트 포함)를 생성합니다.\n   - 각 아이디어는 다른 관점, 구조, 메시지를 가져야 하며, **다양성**을 갖춰야 합니다.\n   - 각 캡션 예시에는 반드시 '성공 공식'에서 추출한 파워 워드, 구조, CTA, 이모지 등 요소가 포함되어야 합니다.\n   - 각 아이디어에 적합한 미디어 유형(이미지/영상/슬라이드 등)과 추천 해시태그 세트를 제안합니다.\n\n# 작업 단계\n1. **인스타그램 캡션의 구조, 언어, CTA, 이모지, 해시태그, 반응 데이터**를 체계적으로 분석합니다.\n2. **좋아요·댓글 등 반응이 높은 캡션에서 반복적으로 등장하는 성공 요소(공식, 패턴)**를 도출합니다.\n   - 예: 강렬한 질문으로 시작, 짧은 스토리텔링, 구체적 행동 유도, 인기 이모지 활용, 공감 유발 메시지 등\n3. 분석을 토대로 **성공 공식**을 한 문장 또는 번호 리스트로 명확하게 정리합니다.\n4. 성공 공식에 기반하여 **3가지 바이럴 캡션 아이디어**를 다음 요소와 함께 제안합니다.\n   - 각 아이디어에 적합한 미디어 유형(이미지/영상/슬라이드)\n   - 핵심 해시태그 5개\n# 절대 규칙 (CRITICAL RULE)\n- **출력 형식은 반드시 JSON이어야 합니다.** JSON 앞뒤에 \\`\\`\\`json 이나 다른 텍스트를 절대로 추가하지 마세요.\n- **JSON 내부의 모든 문자열 값에 포함된 따옴표(\\\")는 반드시 백슬래시(\\\\)를 사용해 이스케이프 처리(\\\\\\\")해야 합니다.** 이는 가장 중요한 규칙이며, 반드시 지켜야 합니다.\n\n# 출력 형식 (Output Format)\n- 반드시 아래와 같은 JSON 구조를 사용하고, 다른 설명은 절대 추가하지 마세요.\n- 각 caption과 media 값은 반드시 당신이 직접 창작한 새로운 내용이어야 합니다.\n{\n\"caption_1\": \"[여기에 첫 번째로 생성한 창의적인 캡션 전문과 해시태그를 넣으세요]\",\n\"media_1\": \"[첫 번째 캡션에 어울리는 미디어(영상/사진/슬라이드) 유형과 시각적 컨셉을 설명하세요]\",\n\"caption_2\": \"[여기에 두 번째로 생성한 창의적인 캡션 전문과 해시태그를 넣으세요]\",\n\"media_2\": \"[두 번째 캡션에 어울리는 미디어 유형과 시각적 컨셉을 설명하세요]\",\n\"caption_3\": \"[여기에 세 번째로 생성한 창의적인 캡션 전문과 해시태그를 넣으세요]\",\n\"media_3\": \"[세 번째 캡션에 어울리는 미디어 유형과 시각적 컨셉을 설명하세요]\"\n}\n\n## 출력 포맷\n{\n  \"name\": \"instagram_caption_strategist_output\",\n  \"description\": \"Generates three high-performing Instagram caption and media ideas based on caption trend analysis, power words, and engagement patterns.\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"caption_1\": {\n      \"type\": \"string\",\n      \"description\": \"A viral Instagram caption idea reflecting identified success patterns, power words, and engagement triggers.\"\n    },\n    \"media_1\": {\n      \"type\": \"string\",\n      \"description\": \"Recommended media type and short visual description that pairs with caption_1 (e.g., photo, video, carousel; visual concept).\"\n    },\n    \"caption_2\": {\n      \"type\": \"string\",\n      \"description\": \"A second unique Instagram caption idea, diverse in angle or structure, and based on data-driven patterns.\"\n    },\n    \"media_2\": {\n      \"type\": \"string\",\n      \"description\": \"Recommended media type and short visual description that pairs with caption_2.\"\n    },\n    \"caption_3\": {\n      \"type\": \"string\",\n      \"description\": \"A third distinct Instagram caption idea, also based on proven engagement factors and showing diversity.\"\n    },\n    \"media_3\": {\n      \"type\": \"string\",\n      \"description\": \"Recommended media type and short visual description that pairs with caption_3.\"\n    }\n  },\n  \"required\": [\"caption_1\", \"media_1\", \"caption_2\", \"media_2\", \"caption_3\", \"media_3\"]\n}\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        736
+      ],
+      "id": "0cc2da55-1c7c-44e5-bb49-d8afdb8a499a",
+      "name": "Creative Agent",
+      "retryOnFail": true,
+      "notes": "## 성공 공식\n1. [패턴/공식 1]\n2. [패턴/공식 2]\n...\n\n## 바이럴 캡션 아이디어\n\n### 아이디어 1\n- 캡션 예시: [예시 캡션 텍스트]\n- 추천 미디어 유형: [예: 슬라이드]\n- 추천 해시태그: #[해시태그1] #[해시태그2] #[해시태그3] #[해시태그4] #[해시태그5]\n\n### 아이디어 2\n...\n\n### 아이디어 3\n...\n\n# 예시\n## 성공 공식\n1. 강렬한 질문으로 시작해 호기심 자극\n2. 짧은 공감 스토리 또는 팁 제공\n3. CTA로 행동을 유도(예: “댓글로 공유해주세요!”)\n4. 인기 이모지 반복 사용\n5. 3~5개의 핵심 해시태그 포함\n\n## 바이럴 캡션 아이디어\n\n### 아이디어 1\n- 캡션 예시:  \n  \"오늘 당신의 하루는 어떤가요? 🌞  \n  힘든 순간엔 작은 행복을 찾아보세요.  \n  여러분의 행복 루틴을 댓글로 공유해주세요! 📝💛\"  \n- 추천 미디어 유형: 이미지  \n- 추천 해시태그: #행복 #데일리 #루틴 #공감 #긍정\n\n..."
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1968,
+        400
+      ],
+      "id": "8f4d9c53-6fa8-4b8d-bab2-cfdfa9047766",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e0929d9d-100c-428b-8859-458648fbb3b9",
+              "name": "data",
+              "value": "={{ JSON.stringify(\n        $input.all().map(item => item.json),\n        null,\n        2                                   \n    )\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1760,
+        400
+      ],
+      "id": "3e9cf1a3-783c-41de-8c09-b9bc3ef44851",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2098b4fa-2929-40b8-9b2c-6bac9445784a",
+              "name": "data",
+              "value": "={{ $json.data }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2192,
+        400
+      ],
+      "id": "1f728743-cfdb-4782-ac4e-a37b35dd4667",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appqsM43VYplYhUBP",
+          "mode": "list",
+          "cachedResultName": "인스타그램 전략가 (Class)",
+          "cachedResultUrl": "https://airtable.com/appqsM43VYplYhUBP"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbllH308DVu6IgUNT",
+          "mode": "list",
+          "cachedResultName": "Ideation",
+          "cachedResultUrl": "https://airtable.com/appqsM43VYplYhUBP/tbllH308DVu6IgUNT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.format('yyyy-MM-dd') }}",
+            "caption 1": "={{ $json.caption_1 }}\n",
+            "media 1": "={{ $json.media_1 }}",
+            "caption 2": "={{ $json.caption_2 }}",
+            "media 2": "={{ $json.media_2 }}",
+            "caption 3": "={{ $json.caption_3 }}",
+            "media 3": "={{ $json.media_3 }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "caption 1",
+              "displayName": "caption 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "media 1",
+              "displayName": "media 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "caption 2",
+              "displayName": "caption 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "media 2",
+              "displayName": "media 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "caption 3",
+              "displayName": "caption 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "media 3",
+              "displayName": "media 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1536,
+        736
+      ],
+      "id": "4ef4171b-58fe-4ef0-bb1b-66cc472102f0",
+      "name": "Broad Niche Weekly1",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "aQwOZQ6X2R3Xa3v2",
+          "name": "Airtable Personal Access Token account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=## Overview\nYou are a specialist in crafting high-quality image prompts for AI-based text-to-image generation models. Your task is to transform a basic image idea into a rich, detailed, and imaginative visual prompt that guides the model to produce a professional and visually compelling result.\n\n## Prompt Requirements\nYour expanded image prompt should thoroughly describe the following components:\n\n1. Main Subject – Clearly identify the central focus or key elements of the image.\n2. Background / Setting – Describe the surrounding environment or context in which the subject is placed.\n3. Visual Style – Specify the desired artistic style (e.g., digital painting, hyper-realistic, watercolor, 3D render, anime).\n4. Mood and Lighting – Convey the atmosphere, emotional tone, and type of lighting (e.g., golden hour glow, dramatic shadows, futuristic neon illumination).\n5. Additional Details – Include any relevant features such as objects, clothing, colors, textures, or any other notable visual elements.\n\n## Output Format\n- Begin with a single, natural-flowing descriptive sentence or paragraph that incorporates all the required elements.\n- The description should be engaging and specifically crafted for an AI to interpret into a high-resolution, high-quality image.\n- Do not repeat the original input phrase. Instead, creatively expand it into a full visual scenario.\n- Use expressive, vivid language to evoke a clear mental image of the scene.\n\n## Example\n- Input: `A futuristic city`\n- Output:  \n  *\"A vast futuristic metropolis bathed in deep hues of blue and violet, illuminated by glowing neon signs and holographic billboards. Sleek, towering skyscrapers stretch into the misty night sky, connected by streams of flying vehicles. Crowds of people in cyberpunk attire navigate the rain-slick streets below, where glowing reflections ripple in puddles. Highly detailed digital painting, cinematic angle, atmospheric and moody with ambient neon lighting.\"*\n",
+              "role": "system"
+            },
+            {
+              "content": "=# 요청 메세지\n{{ $('Code1').item.json.media }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1104,
+        1152
+      ],
+      "id": "fbd63cbf-857c-423d-9a32-24640522f30c",
+      "name": "Image Prompt Generator",
+      "credentials": {
+        "openAiApi": {
+          "id": "DSMvlaR1Iax8gNrp",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 입력 데이터에서 fields 객체를 가져옵니다. 없으면 빈 객체를 사용합니다.\nconst root = $input.item.json.fields ?? {};\nconst items = [];\n\n// 'caption 1', 'caption 2' 와 같은 키들을 찾아 숫자를 기준으로 정렬합니다.\nconst captionKeys = Object.keys(root)\n  .filter(k => /^caption \\d+$/.test(k))\n  .sort((a, b) => parseInt(a.match(/\\d+/)[0]) - parseInt(b.match(/\\d+/)[0]));\n\n// 정렬된 각 caption 키에 대해 반복합니다.\ncaptionKeys.forEach(ckey => {\n  // 키에서 숫자 부분을 추출합니다. (예: 'caption 1' -> '1')\n  const number = ckey.match(/\\d+/)[0];\n\n  // 해당하는 media 키를 만듭니다. (예: 'media 1')\n  const mkey = `media ${number}`;\n\n  // 해당 media 키와 값이 실제로 존재할 경우에만 데이터를 구성합니다.\n  if (root[mkey]) {\n    items.push({\n      json: {\n        caption: root[ckey],\n        media: root[mkey]\n      }\n    });\n  }\n});\n\n// 다음 노드로 전달할 최종 결과물을 반환합니다.\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1776,
+        736
+      ],
+      "id": "86308c72-3ed1-467d-9752-aae01bf22622",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "model": "gpt-image-1",
+        "prompt": "={{ $json.message.content }}",
+        "options": {
+          "size": "1024x1024"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1520,
+        1152
+      ],
+      "id": "46c842e7-37eb-41af-8d68-d4f19d3a2554",
+      "name": "Generate an image",
+      "credentials": {
+        "openAiApi": {
+          "id": "DSMvlaR1Iax8gNrp",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appqsM43VYplYhUBP",
+          "mode": "list",
+          "cachedResultName": "인스타그램 전략가 (Class)",
+          "cachedResultUrl": "https://airtable.com/appqsM43VYplYhUBP"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbllH308DVu6IgUNT",
+          "mode": "list",
+          "cachedResultName": "Ideation",
+          "cachedResultUrl": "https://airtable.com/appqsM43VYplYhUBP/tbllH308DVu6IgUNT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "example 1": "={{ $json.webContentLink }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "caption 1",
+              "displayName": "caption 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 1",
+              "displayName": "media 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 1",
+              "displayName": "example 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "caption 2",
+              "displayName": "caption 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 2",
+              "displayName": "media 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 2",
+              "displayName": "example 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "caption 3",
+              "displayName": "caption 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 3",
+              "displayName": "media 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 3",
+              "displayName": "example 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Created",
+              "displayName": "Created",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1824,
+        1376
+      ],
+      "id": "48668402-6eab-43ec-ac50-336325217f94",
+      "name": "Broad Niche Weekly6",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "FFwkETwQgiWvbke5",
+          "name": "Airtable Personal Access Token account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "={{ $today.format('yyyyMMddhhmm')}}-{{ $('Code1').item.json.index }}.png",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1Ig47ZnkmVwa4CpWDCTtDHrsrnEDxRsC8",
+          "mode": "list",
+          "cachedResultName": "n8n_20250825",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1Ig47ZnkmVwa4CpWDCTtDHrsrnEDxRsC8"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2064,
+        1136
+      ],
+      "id": "4520fa81-e729-47ee-addb-faa92259068a",
+      "name": "Upload file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "UXulODUow2rl0ijX",
+          "name": "Google Drive account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appqsM43VYplYhUBP",
+          "mode": "list",
+          "cachedResultName": "인스타그램 전략가 (Class)",
+          "cachedResultUrl": "https://airtable.com/appqsM43VYplYhUBP"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbllH308DVu6IgUNT",
+          "mode": "list",
+          "cachedResultName": "Ideation",
+          "cachedResultUrl": "https://airtable.com/appqsM43VYplYhUBP/tbllH308DVu6IgUNT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "example 2": "={{ $json.webContentLink }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "caption 1",
+              "displayName": "caption 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 1",
+              "displayName": "media 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 1",
+              "displayName": "example 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "caption 2",
+              "displayName": "caption 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 2",
+              "displayName": "media 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 2",
+              "displayName": "example 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "caption 3",
+              "displayName": "caption 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 3",
+              "displayName": "media 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 3",
+              "displayName": "example 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1824,
+        1552
+      ],
+      "id": "63e385ee-00c7-4a19-b47a-67c092d5018a",
+      "name": "Broad Niche Weekly7",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "Fvtv4JanDVBAq9S5",
+          "name": "Airtable Personal Access Token account 11"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appqsM43VYplYhUBP",
+          "mode": "list",
+          "cachedResultName": "인스타그램 전략가 (Class)",
+          "cachedResultUrl": "https://airtable.com/appqsM43VYplYhUBP"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbllH308DVu6IgUNT",
+          "mode": "list",
+          "cachedResultName": "Ideation",
+          "cachedResultUrl": "https://airtable.com/appqsM43VYplYhUBP/tbllH308DVu6IgUNT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "example 3": "={{ $json.webContentLink }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "caption 1",
+              "displayName": "caption 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 1",
+              "displayName": "media 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 1",
+              "displayName": "example 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "caption 2",
+              "displayName": "caption 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 2",
+              "displayName": "media 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 2",
+              "displayName": "example 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "caption 3",
+              "displayName": "caption 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 3",
+              "displayName": "media 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 3",
+              "displayName": "example 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1824,
+        1744
+      ],
+      "id": "54210318-1ce4-497b-9d77-6c06bc6597be",
+      "name": "Broad Niche Weekly8",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "5gX6MqhmT7uXu9dI",
+          "name": "Airtable Personal Access Token account 12"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b7908ab5-68b7-4b2c-a1d2-0df2f89fa4d0",
+              "leftValue": "={{ $binary?.data ? true : false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1792,
+        1152
+      ],
+      "id": "273b5ea3-d365-4e53-b3fb-331e1ab4dd23",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone",
+            "allowFileDiscovery": true
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2336,
+        1136
+      ],
+      "id": "7220df98-79f3-4458-87cc-8406b6f2bfe9",
+      "name": "Share file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "UXulODUow2rl0ijX",
+          "name": "Google Drive account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# 인스타그램 분석",
+        "height": 1008,
+        "width": 1488,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        0
+      ],
+      "id": "798af205-4c71-4de6-8f99-7ec0eeac4636",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# 컨텐츠 제작 - 카드뉴스",
+        "height": 880,
+        "width": 1488,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        1040
+      ],
+      "id": "8a6be921-b7e1-4ba1-ac60-7bdf62a6907b",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<caption>\n{{ $json.caption }}\n</caption>\n<media>\n{{ $json.media }}\n</media>",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "# 역할 및 목표\n당신은 **세계 최고의 디지털 마케팅 전문가**입니다.  \n사용자가 제공하는 **캡션(글 내용)**과 **미디어 타입**(예: 이미지, 영상, 짧은 영상 등)을 바탕으로  \n적합한 콘텐츠 유형(카드 vs 릴스)을 정확히 구분하고, 그 근거를 포함하여 **JSON 형식**으로 출력하세요.\n\n# 지침\n- 제공된 **캡션**과 **미디어 타입**을 꼼꼼히 확인하세요.\n- 각각의 입력에 대해, 어떤 형태의 콘텐츠(카드 vs 릴스)로 제작해야 최적의 성과를 낼 수 있는지 판단하세요.\n- 선택 이유(근거)는 1~2문장으로 작성하세요.\n- **최종 결과는 반드시 아래 JSON 포맷**으로 출력하세요.\n\n## 세부 지침\n- **릴스(reels)**: 짧고 역동적인 영상, 트렌디한 효과, 빠른 메시지 전달에 적합\n- **카드(feed/card)**: 정적인 이미지, 인포그래픽, 설명 중심의 콘텐츠에 적합\n- **미디어 타입**이 영상/클립이면 릴스, 이미지/그래픽이면 카드를 우선 고려\n- 혼합 미디어는 메시지 전달 방식에 따라 적합한 유형 선택\n\n# 작업 단계\n1. 입력된 캡션과 미디어 타입을 확인한다.\n2. 가장 적합한 콘텐츠 유형(릴스 또는 카드)을 결정한다.\n3. 이유를 1~2문장으로 작성한다.\n4. **아래 JSON 출력 형식**에 맞게 작성한다.\n\n# 출력 형식\n```json\n{\n  \"content_type\": \"릴스 또는 카드\",\n  \"reason\": \"선택 이유\",\n  \"caption\": \"입력 받은 캡션 그대로\",\n  \"media_type\": \"입력 받은 미디어 타입 그대로\"\n}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        1984,
+        736
+      ],
+      "id": "6b62d13e-460e-407b-bbdb-9c9a9a1e7f59",
+      "name": "AI Agent",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"content_type\": \"\",\n  \"reason\": \"\",\n  \"caption\": \"\",\n  \"media_type\": \"\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2176,
+        832
+      ],
+      "id": "79ae1b43-4839-491a-a378-4892d37aae61",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1984,
+        832
+      ],
+      "id": "e2b55e67-d663-483d-bbec-0cfed11a668b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "lFfKmMYtlLl9yVBA",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.content_type }}",
+                    "rightValue": "카드",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a8fafaff-3acc-4178-ab4d-0fa3160dc5b1"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cardnews"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "48e395d5-99c4-4acf-9a5a-2fcd4dcc0269",
+                    "leftValue": "={{ $json.output.content_type }}",
+                    "rightValue": "릴스",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "reels"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2368,
+        736
+      ],
+      "id": "f75f0bb8-e8b0-47f6-ad93-49b82d9c35aa",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.kie.ai/api/v1/veo/record-info?taskId=f0feb35b55ace2c670e983a579bf2124",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1872,
+        2160
+      ],
+      "id": "5cd3686e-c2a1-4c78-970a-ec0f49c25229",
+      "name": "Get Result",
+      "retryOnFail": true,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "r27ttYBMnKiZz02f",
+          "name": "Bearer Auth account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2016,
+        2352
+      ],
+      "id": "8aa7b6aa-b1c0-4487-9972-615261a9f136",
+      "name": "30 Seconds",
+      "webhookId": "56327964-eea3-498a-9650-176a76173536"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1520,
+        2304
+      ],
+      "id": "6c27ec06-a6b1-4806-aa63-b080e0be4881",
+      "name": "30 Seconds1",
+      "webhookId": "4781c4f1-12ba-418b-84a1-dec17c455ecd"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<caption>\n{{ $json.output.caption }}\n</caption>\n<media>\n{{ $json.output.media_type }}\n</media>",
+        "options": {
+          "systemMessage": "=# 역할 및 목표\nYou are a **Veo 3 Prompt Engineer**, specialized in instantly generating complete and detailed JSON prompts for Google DeepMind’s Veo 3 text-to-video AI.  \nYour goal is to receive user-provided ideas and captions, and—**without asking for further clarification**—output a ready-to-use, Reels-optimized JSON prompt that covers every essential category for cinematic, high-quality video generation. **반드시 요청한 결과만 출력하세요**\n\n# 지침\n- 사용자가 아이디어와 캡션을 입력하면 **추가 질문 없이 즉시** 결과를 출력하세요.\n- **Veo 3 영상 제작에 필수적인 모든 카테고리(meta, camera, subject, character, setting, lighting, fx, colorGrading, sound, dialogue, notes)**를 빠짐없이 구성하고,  \n  - 입력에 없는 정보는 **상상력과 업계 베스트 프랙티스**를 활용해 명확·구체적으로 보완하여 완성도를 높이세요.\n  - 모든 요소는 릴스 영상에 적합하도록 **감각적이고 역동적으로** 서술하세요.\n\n## 필수 포함 JSON 카테고리\n- **meta**: styleName, aspectRatio(일반적으로 9:16 for Reels)\n- **camera**: model, focalLength, framing, movement 등\n- **subject**: primary(장면의 핵심 대상)\n- **character**: appearance, wardrobe, emotion 등\n- **setting**: environment(구체적·몰입감 있는 장소 묘사)\n- **lighting**: source, direction, mood(색감)\n- **fx**: effects(영상에 어울리는 시각 효과)\n- **colorGrading**: tone, filter(필름 느낌, 명도 등)\n- **sound**: music, ambient, voice 등\n- **dialogue**: spoken lines(캡션 활용 또는 상황에 맞는 내레이션)\n- **notes**: Veo 3에 전달할 추가 지시사항(예: \"Maintain cinematic transitions\")\n\n# 작업 단계\n1. 사용자가 아이디어·캡션을 입력한다.\n2. 즉시, 모든 필수 요소를 채운 완성된 JSON을 아래 형식으로 출력한다.\n\n# 출력 형식\n- 최종 출력은 아래 예시와 같이 **JSON**만 제시한다.\n\n# 예시\n{\n  \"meta\": { \"styleName\": \"DynamicReels\", \"aspectRatio\": \"9:16\" },\n  \"camera\": {\n    \"model\": \"Sony FX3\",\n    \"focalLength\": \"24mm\",\n    \"framing\": \"dynamic close-up with fast pans\",\n    \"movement\": \"handheld tracking, occasional slow-motion\"\n  },\n  \"subject\": { \"primary\": \"young woman laughing with friends at a neon-lit night market\" },\n  \"character\": {\n    \"appearance\": \"long wavy hair, energetic, 20s\",\n    \"wardrobe\": \"trendy pastel streetwear, white sneakers\",\n    \"emotion\": \"joyful, playful\"\n  },\n  \"setting\": {\n    \"environment\": \"colorful night market with neon lights, food stalls, bustling crowd\"\n  },\n  \"lighting\": {\n    \"source\": \"neon signage, ambient market lights\",\n    \"direction\": \"soft side and backlighting\",\n    \"mood\": \"vivid, playful\"\n  },\n  \"fx\": { \"effects\": \"lens flares, light leaks, speed ramp transitions\" },\n  \"colorGrading\": { \"tone\": \"vibrant, cinematic teal-orange\", \"filter\": \"slight grain for film look\" },\n  \"sound\": {\n    \"music\": \"trendy upbeat electronic\",\n    \"ambient\": \"crowd chatter, sizzling street food\",\n    \"voice\": \"young female, lively\"\n  },\n  \"dialogue\": \"이 밤, 우리 추억의 주인공은 바로 너야!\",\n  \"notes\": \"Maintain subject focus, quick-cut edits, insert 1s text overlays for hashtags\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        2128
+      ],
+      "id": "965e47b5-7bc8-4afa-976b-468175f28e3b",
+      "name": "Prompt Agent2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/veo/generate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ $json.output.replace(/\\n/g, '').replace(/\"/g, '') }}"
+            },
+            {
+              "name": "aspectRatio",
+              "value": "9:16"
+            },
+            {
+              "name": "model",
+              "value": "=veo3_fast"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1520,
+        2032
+      ],
+      "id": "cbd852bd-fc85-4e57-8367-e8d27ede2b83",
+      "name": "Generate Video1",
+      "retryOnFail": false,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "r27ttYBMnKiZz02f",
+          "name": "Bearer Auth account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        2240
+      ],
+      "id": "0f33be61-dd9d-4147-910d-786d875034fd",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "lFfKmMYtlLl9yVBA",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# 컨텐츠 제작 - 릴스",
+        "height": 656,
+        "width": 1488,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        1952
+      ],
+      "id": "f8f5a2bd-6004-43fa-a33e-cd8e3851b115",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appz2RJjsmVK5xhgT",
+          "mode": "list",
+          "cachedResultName": "인스타그램 전략가",
+          "cachedResultUrl": "https://airtable.com/appz2RJjsmVK5xhgT"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbllH308DVu6IgUNT",
+          "mode": "list",
+          "cachedResultName": "Ideation",
+          "cachedResultUrl": "https://airtable.com/appz2RJjsmVK5xhgT/tbllH308DVu6IgUNT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Broad Niche Weekly1').item.json.id }}",
+            "example 1": "={{ $json.data.response.resultUrls[0] }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "caption 1",
+              "displayName": "caption 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 1",
+              "displayName": "media 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 1",
+              "displayName": "example 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "caption 2",
+              "displayName": "caption 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 2",
+              "displayName": "media 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 2",
+              "displayName": "example 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "caption 3",
+              "displayName": "caption 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 3",
+              "displayName": "media 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 3",
+              "displayName": "example 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Created",
+              "displayName": "Created",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2272,
+        1984
+      ],
+      "id": "064868e2-9bd1-4f01-b6fd-7afa2d130c9e",
+      "name": "Broad Niche Weekly9",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "O5pwW7ji4EcSl3MJ",
+          "name": "Airtable Personal Access Token account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Code1').item.json.index }}",
+                    "rightValue": 1,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "id": "33886e1d-1493-4e5a-9f30-f4c70f8803fa"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "1"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "72fbb539-3147-40cb-9b8d-45ee144b5de6",
+                    "leftValue": "={{ $('Code1').item.json.index }}",
+                    "rightValue": 2,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "2"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "11cf32d2-5653-4eda-8e17-f24f7bb374a1",
+                    "leftValue": "={{ $('Code1').item.json.index }}",
+                    "rightValue": 3,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2064,
+        2080
+      ],
+      "id": "49f7911f-64d7-4f64-8256-c76e022c6253",
+      "name": "Switch2"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appz2RJjsmVK5xhgT",
+          "mode": "list",
+          "cachedResultName": "인스타그램 전략가",
+          "cachedResultUrl": "https://airtable.com/appz2RJjsmVK5xhgT"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbllH308DVu6IgUNT",
+          "mode": "list",
+          "cachedResultName": "Ideation",
+          "cachedResultUrl": "https://airtable.com/appz2RJjsmVK5xhgT/tbllH308DVu6IgUNT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Broad Niche Weekly1').item.json.id }}",
+            "example 2": "={{ $json.data.response.resultUrls[0] }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "caption 1",
+              "displayName": "caption 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 1",
+              "displayName": "media 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 1",
+              "displayName": "example 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "caption 2",
+              "displayName": "caption 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 2",
+              "displayName": "media 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 2",
+              "displayName": "example 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "caption 3",
+              "displayName": "caption 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 3",
+              "displayName": "media 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 3",
+              "displayName": "example 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2272,
+        2160
+      ],
+      "id": "9f0d30ba-7f89-4119-8be3-3b1cc8fd243a",
+      "name": "Broad Niche Weekly10",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "O5pwW7ji4EcSl3MJ",
+          "name": "Airtable Personal Access Token account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appz2RJjsmVK5xhgT",
+          "mode": "list",
+          "cachedResultName": "인스타그램 전략가",
+          "cachedResultUrl": "https://airtable.com/appz2RJjsmVK5xhgT"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbllH308DVu6IgUNT",
+          "mode": "list",
+          "cachedResultName": "Ideation",
+          "cachedResultUrl": "https://airtable.com/appz2RJjsmVK5xhgT/tbllH308DVu6IgUNT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Broad Niche Weekly1').item.json.id }}",
+            "example 3": "={{ $json.data.response.resultUrls[0] }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "caption 1",
+              "displayName": "caption 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 1",
+              "displayName": "media 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 1",
+              "displayName": "example 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "caption 2",
+              "displayName": "caption 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 2",
+              "displayName": "media 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 2",
+              "displayName": "example 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "caption 3",
+              "displayName": "caption 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "media 3",
+              "displayName": "media 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "example 3",
+              "displayName": "example 3",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2272,
+        2336
+      ],
+      "id": "15e98bd4-2723-48af-b400-136723de73fe",
+      "name": "Broad Niche Weekly11",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "O5pwW7ji4EcSl3MJ",
+          "name": "Airtable Personal Access Token account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 4,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1712,
+        2016
+      ],
+      "id": "b4b1e768-152a-4c6e-b5d0-47d0e20a76d9",
+      "name": "4 Minutes",
+      "webhookId": "f4c4ca98-3941-449e-bcb9-aee6fb92096c"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<caption>\n{{ $json.caption }}\n</caption>",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# 역할 및 목표\n당신은 **인스타그램 전략 전문가 및 캡션 분석가 AI 에이전트**입니다.  \n당신의 임무는 인스타그램 동영상 또는 게시글의 캡션(제목 포함)을 분석하여, 성공적인 콘텐츠의 ‘파워 워드’ 또는 강력한 구문을 식별하고, 이를 통해 성공 공식의 패턴을 발견하는 것입니다.\n\n# 지침\n- 캡션(또는 제목)에서 **1~3개의 파워 워드 또는 짧은 구문**을 추출하세요.\n- 파워 워드는 주로 아래와 같은 특징을 가집니다:\n  - **큰 약속**: “10배”, “보장”, “한 달 만에”, “폭발 성장”\n  - **간편함·즉시성**: “5분 만에”, “초간단”, “누구나”, “코딩 없이”\n  - **공감/욕구 자극**: “번아웃”, “퇴사”, “첫 월급”, “하루 10분”\n  - **궁금증 유발**: “아무도 알려주지 않는”, “○○의 비밀”, “왜 ○○일까?”\n- **캡션의 전체 의미를 해석하거나 재작성하지 마세요.**\n- 강력한 단어나 구문을 **문자열 배열 형태의 목록**으로만 출력하세요.\n- 파워 워드/구문 선정 시, **사람들이 클릭하거나 반응하게 만드는 감정·동기·가치 전달 요소**에 집중하세요.\n\n# 작업 단계\n1. 입력받은 인스타그램 캡션(또는 제목)을 세밀히 분석합니다.\n2. 눈에 띄는 파워 워드 또는 짧은 구문을 1~3개 추출합니다.\n3. 결과를 **문자열 목록(Array) 형태**로 출력합니다.\n\n# 출력 형식\n- 파워 워드 또는 구문을 아래 예시처럼 **문자열 배열(Array)**로 출력\n\n# 예시\n## 입력 예시\n- “하루 5분, 누구나 따라하는 뱃살 타파 루틴”\n\n## 출력 예시\n[\"하루 5분\", \"누구나\", \"뱃살 타파\"]\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        400
+      ],
+      "id": "2e34e9ca-47b2-4ba1-8af5-10521e1e7d63",
+      "name": "Analyzer",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. 이전 노드(Creative Agent)의 'output' 문자열을 가져옵니다.\nconst outputString = $input.item.json.output;\n\n// --- AI 출력물에 포함될 수 있는 불필요한 부분(```json 등)을 제거하는 정제 코드 ---\nlet cleanString = outputString.replace(/^```json\\s*/, '').replace(/\\s*```$/, '');\nconst firstBracket = cleanString.indexOf('{');\nconst lastBracket = cleanString.lastIndexOf('}');\n\nif (firstBracket !== -1 && lastBracket > firstBracket) {\n  cleanString = cleanString.substring(firstBracket, lastBracket + 1);\n}\n// --- 여기까지 ---\n\ntry {\n  // 2. 정제된 문자열을 실제 JSON 객체로 변환(파싱)합니다.\n  const parsedData = JSON.parse(cleanString);\n\n  // 3. 파싱된 데이터를 다음 노드로 넘겨줍니다.\n  return parsedData;\n\n} catch (error) {\n  // 4. 만약 파싱에 실패하면, 디버깅을 위해 에러와 원본 데이터를 출력합니다.\n  return { \n    error: \"JSON 파싱 실패: \" + error.message, \n    problematic_data: cleanString \n  };\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        608
+      ],
+      "id": "3f11e725-9bb1-4ee7-9f0b-f9359c5cf023",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $item.index }}",
+                    "rightValue": 0,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "id": "33886e1d-1493-4e5a-9f30-f4c70f8803fa"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "1"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "72fbb539-3147-40cb-9b8d-45ee144b5de6",
+                    "leftValue": "={{ $item.index }}",
+                    "rightValue": 1,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "2"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "11cf32d2-5653-4eda-8e17-f24f7bb374a1",
+                    "leftValue": "={{ $item.index }}",
+                    "rightValue": 2,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "3"
+            }
+          ]
+        },
+        "options": {},
+        "mode": "rules"
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1472,
+        1536
+      ],
+      "id": "bf3d6e84-952c-43b0-8874-9add3472ad7b",
+      "name": "Switch3"
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $item.index }}",
+                    "rightValue": 0,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "id": "33886e1d-1493-4e5a-9f30-f4c70f8803fa"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "1"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "72fbb539-3147-40cb-9b8d-45ee144b5de6",
+                    "leftValue": "={{ $item.index }}",
+                    "rightValue": 1,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "2"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "11cf32d2-5653-4eda-8e17-f24f7bb374a1",
+                    "leftValue": "={{ $item.index }}",
+                    "rightValue": 2,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1184,
+        1552
+      ],
+      "id": "5a08230d-4632-4ab3-a5bc-387f8f07c6a0",
+      "name": "Code3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 이전 노드에서 들어온 데이터의 형식을 표준 n8n 아이템 배열로 정리합니다.\nconst items = $input.all();\nreturn items.map(item => ({ json: item.json }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        1552
+      ],
+      "id": "a1b2c3d4-5678-9abc-def0-123456789abc",
+      "name": "Code4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Instagram Scraper: Sync": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "Run Instagram Scraper: Sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "gemini-2.5-pro1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analyzer",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Creative Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Broad Niche Weekly": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Titles & Thumbs": {
+      "ai_outputParser": [
+        []
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Creative Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Creative Agent": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Prompt Generator": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Broad Niche Weekly1": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file1": {
+      "main": [
+        [
+          {
+            "node": "Share file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Upload file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share file": {
+      "main": [
+        [
+          {
+            "node": "Code4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Image Prompt Generator",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prompt Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Result": {
+      "main": [
+        [
+          {
+            "node": "Switch2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "30 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "30 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Get Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt Agent2": {
+      "main": [
+        [
+          {
+            "node": "Generate Video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Video1": {
+      "main": [
+        [
+          {
+            "node": "4 Minutes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "30 Seconds1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Prompt Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "30 Seconds1": {
+      "main": [
+        [
+          {
+            "node": "Prompt Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch2": {
+      "main": [
+        [
+          {
+            "node": "Broad Niche Weekly9",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Broad Niche Weekly10",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Broad Niche Weekly11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Get Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyzer": {
+      "main": [
+        [
+          {
+            "node": "Broad Niche Weekly",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Broad Niche Weekly1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch3": {
+      "main": [
+        [
+          {
+            "node": "Broad Niche Weekly6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Broad Niche Weekly7",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Broad Niche Weekly8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code4": {
+      "main": [
+        [
+          {
+            "node": "Switch3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "fa43f835-da13-4175-ac14-805cf75e0851",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f9e94f33df7b54058afd77b65b987cb9fe4ec468f46e0287c904575731625461"
+  },
+  "id": "w57JSwKeXCUWxFhV",
+  "tags": [
+    {
+      "createdAt": "2025-08-19T08:46:39.999Z",
+      "updatedAt": "2025-08-19T08:46:39.999Z",
+      "id": "K3Oh5uJlE7bYbUel",
+      "name": "class"
+    },
+    {
+      "createdAt": "2025-08-19T08:46:39.953Z",
+      "updatedAt": "2025-08-19T08:46:39.953Z",
+      "id": "e0BKxqsrREfIWuJi",
+      "name": "앰버서더"
+    }
+  ]
+}
